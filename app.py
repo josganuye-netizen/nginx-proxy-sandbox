@@ -138,7 +138,7 @@ class Handler(BaseHTTPRequestHandler):
         x_rows = ""
         pts = [("xhttp","xhttp","XHTTP"),("httpupgrade","httpup","HTTPUP"),("ws","vless","WS")]
         for u in reversed(users):
-            uid, nm, dm = u.get("id",""), u.get("name","user"), u.get("domain", dom0)
+            uid, nm, dm, pr = u.get("id",""), u.get("name","user"), u.get("domain", dom0), u.get("proto","all")
             sni = bug0 or dm
             vl, vm, tr = [], [], []
             for p in (443, 80):
@@ -151,32 +151,32 @@ class Handler(BaseHTTPRequestHandler):
                     vm.append(make_vmess(uid, dm, p, t, f"/{vpa}", p==443, f"{nm}-VMess-{lb}-{p}", sni))
                     tr.append(f"trojan://{uid}@{dm}:{p}?security={sec}&type={t}&host={dm}&path=%2F{tpa}{md}#{quote(nm)}-Trojan-{lb}-{p}")
             x_rows += f'''<div class="card"><div class="ch"><div><b>{html.escape(nm)}</b>
-            <span class="bg">{html.escape(dm)}</span></div>
+            <span class="bg">{html.escape(dm)}</span><span class="bg" style="color:#38bdf8">{html.escape(pr.upper())}</span></div>
             <form method="POST" action="/del-xray" style="margin:0">
             <input type="hidden" name="id" value="{html.escape(uid)}">
             <button class="del">Hapus</button></form></div>
             <div class="ub">{html.escape(uid)}</div>
-            <div class="ps"><div class="pt" style="color:#38bdf8">VLESS</div><div class="g3">
+            {f'''<div class="ps"><div class="pt" style="color:#38bdf8">VLESS</div><div class="g3">
             <button class="cb vl" onclick="cp('{vl[0]}')">XHTTP 443</button>
             <button class="cb vl" onclick="cp('{vl[1]}')">HTTPUP 443</button>
             <button class="cb vl" onclick="cp('{vl[2]}')">WS 443</button>
             <button class="cb nt" onclick="cp('{vl[3]}')">XHTTP 80</button>
             <button class="cb nt" onclick="cp('{vl[4]}')">HTTPUP 80</button>
-            <button class="cb nt" onclick="cp('{vl[5]}')">WS 80</button></div></div>
-            <div class="ps"><div class="pt" style="color:#c084fc">VMess</div><div class="g3">
+            <button class="cb nt" onclick="cp('{vl[5]}')">WS 80</button></div></div>''' if pr in ("all","vless") else ""}
+            {f'''<div class="ps"><div class="pt" style="color:#c084fc">VMess</div><div class="g3">
             <button class="cb vm" onclick="cp('{vm[0]}')">XHTTP 443</button>
             <button class="cb vm" onclick="cp('{vm[1]}')">HTTPUP 443</button>
             <button class="cb vm" onclick="cp('{vm[2]}')">WS 443</button>
             <button class="cb nt" onclick="cp('{vm[3]}')">XHTTP 80</button>
             <button class="cb nt" onclick="cp('{vm[4]}')">HTTPUP 80</button>
-            <button class="cb nt" onclick="cp('{vm[5]}')">WS 80</button></div></div>
-            <div class="ps"><div class="pt" style="color:#fb923c">Trojan</div><div class="g3">
+            <button class="cb nt" onclick="cp('{vm[5]}')">WS 80</button></div></div>''' if pr in ("all","vmess") else ""}
+            {f'''<div class="ps"><div class="pt" style="color:#fb923c">Trojan</div><div class="g3">
             <button class="cb tr" onclick="cp('{tr[0]}')">XHTTP 443</button>
             <button class="cb tr" onclick="cp('{tr[1]}')">HTTPUP 443</button>
             <button class="cb tr" onclick="cp('{tr[2]}')">WS 443</button>
             <button class="cb nt" onclick="cp('{tr[3]}')">XHTTP 80</button>
             <button class="cb nt" onclick="cp('{tr[4]}')">HTTPUP 80</button>
-            <button class="cb nt" onclick="cp('{tr[5]}')">WS 80</button></div></div></div>'''
+            <button class="cb nt" onclick="cp('{tr[5]}')">WS 80</button></div></div>''' if pr in ("all","trojan") else ""}</div>'''
         s_rows = ""
         for s in reversed(ssh_u):
             su, sp, sd = s.get("user",""), s.get("pass",""), s.get("domain", dom0)
@@ -257,7 +257,7 @@ class Handler(BaseHTTPRequestHandler):
           <button class="sub" style="background:#d97706">Simpan &amp; Terapkan Token</button>
         </form></div></div>
         <div class="pn" id="p-a"><div class="box"><b style="font-size:13px;display:block;margin-bottom:8px">Buat Akun Xray</b>
-        <form method="POST" action="/add"><label>Username</label><input name="name" maxlength="20" required>
+        <form method="POST" action="/add"><label>Protokol</label><select name="proto" style="width:100%;padding:10px;border-radius:8px;border:1px solid #263354;background:#0f172a;color:#fff;font-size:13px;margin-bottom:10px"><option value="vless">VLESS (WS / HTTPUpgrade / XHTTP)</option><option value="vmess">VMess (WS / HTTPUpgrade / XHTTP)</option><option value="trojan">Trojan (WS / HTTPUpgrade / XHTTP)</option><option value="all">Semua Protokol (VLESS + VMess + Trojan)</option></select><label>Username</label><input name="name" maxlength="20" required>
         <label>Domain</label><input name="domain" value="{html.escape(dom0)}" required>
         <button class="sub">Buat Akun Xray</button></form></div>
         <div class="box"><b style="font-size:13px;display:block;margin-bottom:8px">Buat Akun SSH WS</b>
@@ -287,7 +287,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/add":
             nm = "".join(c for c in b.get("name",["user"])[0] if c.isalnum() or c in "_-")[:20] or "user"
             dm = cd(b.get("domain",[""])[0])
-            if dm: users.append({"id":str(uuid.uuid4()),"name":nm,"domain":dm}); save_xray_users(users); cks.append(f"user_domain={quote(dm)}; Path=/; Max-Age=31536000")
+            if dm: users.append({"id":str(uuid.uuid4()),"name":nm,"domain":dm,"proto":(b.get("proto",["vless"])[0] if b.get("proto",["vless"])[0] in ("vless","vmess","trojan","all") else "vless")}); save_xray_users(users); cks.append(f"user_domain={quote(dm)}; Path=/; Max-Age=31536000")
         elif self.path == "/del-xray":
             uid = b.get("id",[""])[0].strip()
             if uid: save_xray_users([u for u in users if u.get("id") != uid])
