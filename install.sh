@@ -5,6 +5,10 @@ apt-get install -y git curl wget unzip python3 nginx dropbear iproute2 cmake bui
 
 ln -sf /usr/sbin/nginx /usr/bin/nginx
 ln -sf /usr/sbin/dropbear /usr/bin/dropbear
+ln -sf /usr/sbin/useradd /usr/bin/useradd
+ln -sf /usr/sbin/userdel /usr/bin/userdel
+ln -sf /usr/sbin/chpasswd /usr/bin/chpasswd
+grep -qxF '/bin/false' /etc/shells || echo '/bin/false' >> /etc/shells
 mkdir -p /etc/dropbear /var/log/nginx
 
 if ! command -v xray >/dev/null 2>&1; then
