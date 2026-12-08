@@ -39,6 +39,23 @@ def delete_ssh_user(u):
     with open(SSH_USERS_PATH, "w") as f: json.dump(users, f, indent=2)
     subprocess.run(["userdel", "-f", u], stderr=subprocess.DEVNULL)
 
+def get_cf_tok():
+    if os.path.exists("/app/cf_token"):
+        t = open("/app/cf_token").read().strip()
+        if t: return t
+    try:
+        out = subprocess.check_output(["ps", "-ef"], text=True)
+        for l in out.splitlines():
+            if "cloudflared" in l and "--token" in l:
+                pts = l.split("--token")[1].strip().split()
+                if pts:
+                    t = pts[0].strip("'\"")
+                    open("/app/cf_token", "w").write(t)
+                    return t
+    except Exception:
+        pass
+    return ""
+
 def ck_port(p):
     try:
         with socket.create_connection(("127.0.0.1", p), timeout=0.2): return True
@@ -226,7 +243,19 @@ class Handler(BaseHTTPRequestHandler):
         <div class="box"><b style="font-size:13px;display:block;margin-bottom:8px">Default Domain & Bug Host</b>
         <form method="POST" action="/save-pref"><label>Domain Tunnel</label><input name="domain" value="{html.escape(dom0)}" required>
         <label>Bug Host / SNI (Payload Split & TLS)</label><input name="bug" value="{html.escape(bug0)}" required>
-        <button class="sub" style="background:#0f766e">Simpan Preferensi</button></form></div></div>
+        <button class="sub" style="background:#0f766e">Simpan Preferensi</button></form></div>
+        <div class="box"><b style="font-size:13px;display:block;margin-bottom:8px">Cloudflare Tunnel Token</b>
+        <label>Token Aktif Saat Ini</label>
+        <div class="ub" id="cftok" style="font-family:monospace">{html.escape(get_cf_tok() or "Belum ada token terdeteksi")}</div>
+        <div class="g2" style="margin-bottom:10px">
+          <button type="button" class="cb py" onclick="cp(document.getElementById('cftok').textContent)">Salin Token</button>
+          <button type="button" class="cb nt" onclick="window.open('https://one.dash.cloudflare.com','_blank')">Buka Zero Trust</button>
+        </div>
+        <form method="POST" action="/save-token">
+          <label>Ganti Token Baru</label>
+          <input name="cf_token" placeholder="Tempel eyJhIjoi... token baru di sini" required>
+          <button class="sub" style="background:#d97706">Simpan &amp; Terapkan Token</button>
+        </form></div></div>
         <div class="pn" id="p-a"><div class="box"><b style="font-size:13px;display:block;margin-bottom:8px">Buat Akun Xray</b>
         <form method="POST" action="/add"><label>Username</label><input name="name" maxlength="20" required>
         <label>Domain</label><input name="domain" value="{html.escape(dom0)}" required>
