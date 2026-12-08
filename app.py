@@ -156,27 +156,27 @@ class Handler(BaseHTTPRequestHandler):
             <input type="hidden" name="id" value="{html.escape(uid)}">
             <button class="del">Hapus</button></form></div>
             <div class="ub">{html.escape(uid)}</div>
-            {f'''<div class="ps"><div class="pt" style="color:#38bdf8">VLESS</div><div class="g3">
+            {f"""<div class="ps"><div class="pt" style="color:#38bdf8">VLESS</div><div class="g3">
             <button class="cb vl" onclick="cp('{vl[0]}')">XHTTP 443</button>
             <button class="cb vl" onclick="cp('{vl[1]}')">HTTPUP 443</button>
             <button class="cb vl" onclick="cp('{vl[2]}')">WS 443</button>
             <button class="cb nt" onclick="cp('{vl[3]}')">XHTTP 80</button>
             <button class="cb nt" onclick="cp('{vl[4]}')">HTTPUP 80</button>
-            <button class="cb nt" onclick="cp('{vl[5]}')">WS 80</button></div></div>''' if pr in ("all","vless") else ""}
-            {f'''<div class="ps"><div class="pt" style="color:#c084fc">VMess</div><div class="g3">
+            <button class="cb nt" onclick="cp('{vl[5]}')">WS 80</button></div></div>""" if pr in ("all","vless") else ""}
+            {f"""<div class="ps"><div class="pt" style="color:#c084fc">VMess</div><div class="g3">
             <button class="cb vm" onclick="cp('{vm[0]}')">XHTTP 443</button>
             <button class="cb vm" onclick="cp('{vm[1]}')">HTTPUP 443</button>
             <button class="cb vm" onclick="cp('{vm[2]}')">WS 443</button>
             <button class="cb nt" onclick="cp('{vm[3]}')">XHTTP 80</button>
             <button class="cb nt" onclick="cp('{vm[4]}')">HTTPUP 80</button>
-            <button class="cb nt" onclick="cp('{vm[5]}')">WS 80</button></div></div>''' if pr in ("all","vmess") else ""}
-            {f'''<div class="ps"><div class="pt" style="color:#fb923c">Trojan</div><div class="g3">
+            <button class="cb nt" onclick="cp('{vm[5]}')">WS 80</button></div></div>""" if pr in ("all","vmess") else ""}
+            {f"""<div class="ps"><div class="pt" style="color:#fb923c">Trojan</div><div class="g3">
             <button class="cb tr" onclick="cp('{tr[0]}')">XHTTP 443</button>
             <button class="cb tr" onclick="cp('{tr[1]}')">HTTPUP 443</button>
             <button class="cb tr" onclick="cp('{tr[2]}')">WS 443</button>
             <button class="cb nt" onclick="cp('{tr[3]}')">XHTTP 80</button>
             <button class="cb nt" onclick="cp('{tr[4]}')">HTTPUP 80</button>
-            <button class="cb nt" onclick="cp('{tr[5]}')">WS 80</button></div></div>''' if pr in ("all","trojan") else ""}</div>'''
+            <button class="cb nt" onclick="cp('{tr[5]}')">WS 80</button></div></div>""" if pr in ("all","trojan") else ""}</div>'''
         s_rows = ""
         for s in reversed(ssh_u):
             su, sp, sd = s.get("user",""), s.get("pass",""), s.get("domain", dom0)
