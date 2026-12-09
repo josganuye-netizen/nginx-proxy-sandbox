@@ -21,6 +21,8 @@ def handle_sub(h):
     fmt = (qs.get("format", [""])[0]).lower().strip()
     pf = (qs.get("port", [""])[0]).strip()
     ua = h.headers.get("User-Agent", "").lower()
+    mode = qs.get("mode", ["ws"])[0].lower().strip()
+    srv, h_val, sni_val = (host, host, bug) if mode=="sni" else ((bug, f"{bug}.{host}", f"{bug}.{host}") if mode=="wc" and bug!=host else (bug, host, host))
     if not fmt:
         fmt = "singbox" if any(k in ua for k in ("sing-box", "sfa", "kunbox", "nekobox")) else ("clash" if any(k in ua for k in ("clash", "mihomo", "stash")) else "v2ray")
     pmodes = ((80, False),) if pf == "80" else (((443, True),) if pf == "443" else ((80, False), (443, True)))
