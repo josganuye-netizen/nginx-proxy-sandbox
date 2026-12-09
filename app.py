@@ -280,7 +280,7 @@ class Handler(BaseHTTPRequestHandler):
         document.getElementById('c2').textContent=d.ram_p+'%';document.getElementById('s2').textContent=d.ram_u+'/'+d.ram_t+' MB';document.getElementById('b2').style.width=Math.min(d.ram_p,100)+'%';
         document.getElementById('c3').textContent=d.disk_p+'%';document.getElementById('s3').textContent=d.disk_u+'/'+d.disk_t+' GB';document.getElementById('b3').style.width=Math.min(d.disk_p,100)+'%';
         document.getElementById('c4').textContent=d.up;let h='';for(const[k,v]of Object.entries(d.svcs))h+=`<div class="sp ${{v?'on':'off'}}">${{v?'●':'○'}} ${{k}}</div>`;document.getElementById('sg').innerHTML=h}}).catch(()=>{{}})}},5000);
-        </script>" + sub_handler.SUB_WIDGET + "</body></html>'''
+        </script>{sub_handler.SUB_WIDGET}</body></html>'''
         self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.end_headers(); self.wfile.write(h.encode())
 
     def do_POST(self):
