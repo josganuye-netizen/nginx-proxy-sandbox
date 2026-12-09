@@ -52,7 +52,7 @@ def handle_sub(h):
                 if n["pr"] == "vmess": ob["security"] = "auto"
             obs.append(ob)
         obs += [{"type": "direct", "tag": "DIRECT"}]
-        body = json.dumps({"dns": {"servers": [{"tag": "cf", "address": "1.1.1.1", "detour": "PROXY"}]}, "inbounds": [{"type": "tun", "tag": "tun-in", "address": ["172.19.0.1/30"], "auto_route": True, "stack": "system"}], "outbounds": obs, "route": {"final": "PROXY"}}, indent=2).encode()
+        body = json.dumps({"dns": {"servers": [{"type": "udp", "tag": "cf", "server": "1.1.1.1", "detour": "PROXY"}, {"type": "local", "tag": "local"}]}, "inbounds": [{"type": "tun", "tag": "tun-in", "address": ["172.19.0.1/30"], "auto_route": True, "stack": "system"}], "outbounds": obs, "route": {"final": "PROXY", "default_domain_resolver": "local"}}, indent=2).encode()
         ctype = "application/json"
     elif fmt == "clash":
         ls = ["proxies:"]
