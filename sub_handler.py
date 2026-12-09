@@ -43,9 +43,9 @@ def handle_sub(h):
         tags = [n["tag"] for n in nodes]
         obs = [{"type": "selector", "tag": "PROXY", "outbounds": ["AUTO"] + tags, "default": "AUTO"}, {"type": "urltest", "tag": "AUTO", "outbounds": tags, "url": "https://www.gstatic.com/generate_204", "interval": "3m"}]
         for n in nodes:
-            tr = {"type": "ws", "path": n["path"], "headers": {"Host": host}} if n["net"] == "ws" else {"type": "httpupgrade", "host": host, "path": n["path"]}
-            ob = {"type": n["pr"], "tag": n["tag"], "server": bug, "server_port": n["port"], "transport": tr}
-            if n["tls"]: ob["tls"] = {"enabled": True, "server_name": bug, "insecure": True}
+            tr = {"type": "ws", "path": n["path"], "headers": {"Host": h_val}} if n["net"] == "ws" else {"type": "httpupgrade", "host": h_val, "path": n["path"]}
+            ob = {"type": n["pr"], "tag": n["tag"], "server": srv, "server_port": n["port"], "transport": tr}
+            if n["tls"]: ob["tls"] = {"enabled": True, "server_name": sni_val, "insecure": True}
             if n["pr"] == "trojan": ob["password"] = n["sec"]
             else:
                 ob["uuid"] = n["sec"]
@@ -59,17 +59,17 @@ def handle_sub(h):
         for n in nodes:
             k = "password" if n["pr"] == "trojan" else "uuid"
             ex = "  cipher: auto\n  alterId: 0\n" if n["pr"] == "vmess" else ""
-            tb = f"  tls: true\n  servername: {bug}\n  skip-cert-verify: true\n" if n["tls"] else "  tls: false\n"
+            tb = f"  tls: true\n  servername: {sni_val}\n  skip-cert-verify: true\n" if n["tls"] else "  tls: false\n"
             hu = "    v2ray-http-upgrade: true\n" if n["net"] == "httpupgrade" else ""
-            ls.append(f"- name: {n['tag']}\n  type: {n['pr']}\n  server: {bug}\n  port: {n['port']}\n  {k}: {n['sec']}\n{ex}{tb}  network: ws\n  ws-opts:\n    path: {n['path']}\n    headers:\n      Host: {host}\n{hu}")
+            ls.append(f"- name: {n['tag']}\n  type: {n['pr']}\n  server: {srv}\n  port: {n['port']}\n  {k}: {n['sec']}\n{ex}{tb}  network: ws\n  ws-opts:\n    path: {n['path']}\n    headers:\n      Host: {h_val}\n{hu}")
         ls.append("proxy-groups:\n- name: PROXY\n  type: select\n  proxies:\n" + "\n".join(f"  - {n['tag']}" for n in nodes))
         body, ctype = "\n".join(ls).encode(), "text/yaml"
     else:
         uris = []
         for n in nodes:
-            sc = f"tls&sni={bug}&allowInsecure=1" if n["tls"] else "none"
-            if n["pr"] == "vless": uris.append(f"vless://{n['sec']}@{bug}:{n['port']}?encryption=none&security={sc}&type={n['net']}&host={host}&path={n['path']}#{n['tag']}")
-            elif n["pr"] == "trojan": uris.append(f"trojan://{n['sec']}@{bug}:{n['port']}?security={sc}&type={n['net']}&host={host}&path={n['path']}#{n['tag']}")
+            sc = f"tls&sni={sni_val}&allowInsecure=1" if n["tls"] else "none"
+            if n["pr"] == "vless": uris.append(f"vless://{n['sec']}@{srv}:{n['port']}?encryption=none&security={sc}&type={n['net']}&host={h_val}&path={n['path']}#{n['tag']}")
+            elif n["pr"] == "trojan": uris.append(f"trojan://{n['sec']}@{srv}:{n['port']}?security={sc}&type={n['net']}&host={h_val}&path={n['path']}#{n['tag']}")
             else: uris.append("vmess://" + base64.b64encode(json.dumps({"v":"2","ps":n["tag"],"add":bug,"port":str(n["port"]),"id":n["sec"],"aid":"0","net":n["net"],"type":"none","host":host,"path":n["path"],"tls":"tls" if n["tls"] else "","sni":bug if n["tls"] else ""}).encode()).decode())
         body, ctype = base64.b64encode("\n".join(uris).encode()), "text/plain"
     h.send_response(200)
@@ -88,7 +88,7 @@ SUB_WIDGET = """
       <option value="vallhost">vallhost</option>
     </select>
     <input id="subB" value="ava.game.naver.com" placeholder="Bug Host" style="flex:1;min-width:130px;padding:8px;border-radius:6px;border:1px solid #4b5563;background:#1f2937;color:#fff">
-    <select id="subP" style="padding:8px;border-radius:6px;border:1px solid #4b5563;background:#1f2937;color:#fff">
+    <select id="subM" style="padding:8px;border-radius:6px;border:1px solid #4b5563;background:#1f2937;color:#fff"><option value="ws">WS</option><option value="sni">SNI</option><option value="wc">WC</option></select><select id="subP" style="padding:8px;border-radius:6px;border:1px solid #4b5563;background:#1f2937;color:#fff">
       <option value="80">Port 80 (NTLS)</option>
       <option value="443">Port 443 (TLS)</option>
     </select>
@@ -118,7 +118,7 @@ function cpS(fmt){
   var u = document.getElementById('subU').value.trim();
   var b = document.getElementById('subB').value.trim() || location.hostname;
   var p = document.getElementById('subP').value;
-  var url = location.origin + '/sub/' + encodeURIComponent(u) + '?bug=' + encodeURIComponent(b) + '&port=' + p + '&format=' + fmt;
+  var url = location.origin + '/sub/' + encodeURIComponent(u) + '?bug=' + encodeURIComponent(b) + '&mode=' + document.getElementById('subM').value + '&port=' + p + '&format=' + fmt;
   if(navigator.clipboard) navigator.clipboard.writeText(url);
   document.getElementById('subOut').innerText = 'Tersalin: ' + url;
 }
