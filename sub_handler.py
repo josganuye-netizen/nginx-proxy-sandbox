@@ -4,6 +4,16 @@ from urllib.parse import urlparse, parse_qs, unquote
 def handle_sub(h):
     u = urlparse(h.path)
     user = unquote(u.path.split("/sub/", 1)[1]).strip("/")
+    if user == "_users":
+        cfg = json.load(open("/app/config.json"))
+        us = []
+        for ib in cfg.get("inbounds", []):
+            if ib.get("protocol") in ("vless", "vmess", "trojan"):
+                for c in ib.get("settings", {}).get("clients", []):
+                    e = str(c.get("email", "")).strip()
+                    if e and e not in us: us.append(e)
+        b = json.dumps(us).encode()
+        h.send_response(200); h.send_header("Content-Type", "application/json"); h.send_header("Content-Length", str(len(b))); h.end_headers(); h.wfile.write(b); return
     qs = parse_qs(u.query)
     rh = h.headers.get("Host", "dan.wan17.de5.net").split(":")[0]
     host = "dan.wan17.de5.net" if rh in ("127.0.0.1", "localhost", "") else rh
@@ -70,4 +80,47 @@ def handle_sub(h):
     h.end_headers()
     h.wfile.write(body)
 
-SUB_WIDGET = '<div style="max-width:720px;margin:20px auto;padding:16px;background:#111827;color:#f3f4f6;border:1px solid #374151;border-radius:12px;font-family:sans-serif"><h3 style="margin:0 0 10px;font-size:16px;color:#38bdf8">Subscription Group Generator</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><input id="subU" placeholder="Username" style="flex:1;padding:8px;border-radius:6px;border:1px solid #4b5563;background:#1f2937;color:#fff"><input id="subB" value="ava.game.naver.com" style="flex:1;padding:8px;border-radius:6px;border:1px solid #4b5563;background:#1f2937;color:#fff"><select id="subP" style="padding:8px;border-radius:6px;border:1px solid #4b5563;background:#1f2937;color:#fff"><option value="80">Port 80 (NTLS)</option><option value="443">Port 443 (TLS)</option><option value="">Semua Port</option></select></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="cpS(\'\')" style="padding:8px 12px;border:none;border-radius:6px;background:#2563eb;color:#fff;font-weight:600">v2rayNG</button><button onclick="cpS(\'singbox\')" style="padding:8px 12px;border:none;border-radius:6px;background:#059669;color:#fff;font-weight:600">Sing-box</button><button onclick="cpS(\'clash\')" style="padding:8px 12px;border:none;border-radius:6px;background:#d97706;color:#fff;font-weight:600">Clash</button></div><p id="subSt" style="margin:8px 0 0;font-size:12px;color:#9ca3af;word-break:break-all"></p></div><script>function cpS(f){const u=subU.value.trim(),b=subB.value.trim(),p=subP.value;if(!u)return alert("Isi username!");let l=location.origin+"/sub/"+encodeURIComponent(u)+"?bug="+encodeURIComponent(b)+(p?"&port="+p:"")+(f?"&format="+f:"");navigator.clipboard.writeText(l).then(()=>subSt.innerText="Tersalin: "+l).catch(()=>prompt("Salin:",l))}</script>'
+SUB_WIDGET = """
+<div class="card" style="margin-top:16px;padding:16px;border-radius:12px;background:#111827;border:1px solid #1f2937">
+  <h3 style="margin:0 0 12px 0;color:#38bdf8;font-size:16px">Subscription Group Generator</h3>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+    <select id="subU" style="flex:1;min-width:110px;padding:8px;border-radius:6px;border:1px solid #4b5563;background:#1f2937;color:#fff">
+      <option value="vallhost">vallhost</option>
+    </select>
+    <input id="subB" value="ava.game.naver.com" placeholder="Bug Host" style="flex:1;min-width:130px;padding:8px;border-radius:6px;border:1px solid #4b5563;background:#1f2937;color:#fff">
+    <select id="subP" style="padding:8px;border-radius:6px;border:1px solid #4b5563;background:#1f2937;color:#fff">
+      <option value="80">Port 80 (NTLS)</option>
+      <option value="443">Port 443 (TLS)</option>
+    </select>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button type="button" onclick="cpS('v2ray')" style="flex:1;padding:9px;border:none;border-radius:6px;background:#2563eb;color:#fff;font-weight:bold;cursor:pointer">v2rayNG</button>
+    <button type="button" onclick="cpS('singbox')" style="flex:1;padding:9px;border:none;border-radius:6px;background:#059669;color:#fff;font-weight:bold;cursor:pointer">Sing-box</button>
+    <button type="button" onclick="cpS('clash')" style="flex:1;padding:9px;border:none;border-radius:6px;background:#d97706;color:#fff;font-weight:bold;cursor:pointer">Clash</button>
+  </div>
+  <div id="subOut" style="margin-top:10px;font-size:12px;color:#9ca3af;word-break:break-all"></div>
+</div>
+<script>
+(function(){
+  var sel = document.getElementById('subU');
+  function fill(arr){
+    if(!Array.isArray(arr) || !arr.length) return;
+    sel.innerHTML = '';
+    arr.forEach(function(u){
+      var o = document.createElement('option');
+      o.value = u; o.textContent = u;
+      sel.appendChild(o);
+    });
+  }
+  fetch('/sub/_users?t=' + Date.now()).then(function(r){ return r.json(); }).then(fill).catch(function(){});
+})();
+function cpS(fmt){
+  var u = document.getElementById('subU').value.trim();
+  var b = document.getElementById('subB').value.trim() || location.hostname;
+  var p = document.getElementById('subP').value;
+  var url = location.origin + '/sub/' + encodeURIComponent(u) + '?bug=' + encodeURIComponent(b) + '&port=' + p + '&format=' + fmt;
+  if(navigator.clipboard) navigator.clipboard.writeText(url);
+  document.getElementById('subOut').innerText = 'Tersalin: ' + url;
+}
+</script>
+"""
