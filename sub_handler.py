@@ -41,7 +41,7 @@ def handle_sub(h):
                 ob["uuid"] = n["sec"]
                 if n["pr"] == "vmess": ob["security"] = "auto"
             obs.append(ob)
-        obs += [{"type": "direct", "tag": "DIRECT"}, {"type": "block", "tag": "BLOCK"}]
+        obs += [{"type": "direct", "tag": "DIRECT"}]
         body = json.dumps({"dns": {"servers": [{"tag": "cf", "address": "1.1.1.1", "detour": "PROXY"}]}, "inbounds": [{"type": "tun", "tag": "tun-in", "address": ["172.19.0.1/30"], "auto_route": True, "stack": "system"}], "outbounds": obs, "route": {"final": "PROXY"}}, indent=2).encode()
         ctype = "application/json"
     elif fmt == "clash":
@@ -66,6 +66,7 @@ def handle_sub(h):
     h.send_header("Content-Type", ctype)
     h.send_header("Profile-Title", f"base64:{base64.b64encode((user+sfx).encode()).decode()}")
     h.send_header("Profile-Update-Interval", "12")
+    h.send_header("Content-Length", str(len(body)))
     h.end_headers()
     h.wfile.write(body)
 

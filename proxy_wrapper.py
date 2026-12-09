@@ -135,7 +135,7 @@ async def handle_client(client_reader, client_writer):
                 )
                 return
 
-            elif any("text/html" in l.lower() for l in lines[1:]):
+            elif path.startswith("/sub/") or any("text/html" in l.lower() for l in lines[1:]):
                 up_reader, up_writer = await asyncio.open_connection(NGINX_HOST, NGINX_PORT)
                 up_writer.write(raw_head)
                 await up_writer.drain()
